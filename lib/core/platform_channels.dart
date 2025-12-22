@@ -1,3 +1,4 @@
+//lib\core\platform_channels.dart
 /// Constantes para los nombres de Platform Channels
 /// Centralizar nombres evita errores de tipeo
 class PlatformChannels {

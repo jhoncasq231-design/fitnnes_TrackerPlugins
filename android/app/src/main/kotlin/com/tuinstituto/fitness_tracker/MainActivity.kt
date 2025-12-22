@@ -157,7 +157,7 @@ class MainActivity: FlutterFragmentActivity() {
     // ═══════════════════════════════════════════════════════════
 
     /**
-     * Configurar EventChannel para acelerómetro
+     * Configurar EventChannel para acelerómetro con sensibilidad corregida
      */
     private fun setupAccelerometerChannel(flutterEngine: FlutterEngine) {
         val sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
@@ -165,16 +165,15 @@ class MainActivity: FlutterFragmentActivity() {
 
         var stepCount = 0
         var lastMagnitude = 0.0
+        var lastStepTime: Long = 0 // Para evitar registros múltiples por ruido
         var sensorEventListener: SensorEventListener? = null
 
-        // Variables para suavizado
         val magnitudeHistory = mutableListOf<Double>()
         val historySize = 10
         var sampleCount = 0
         var lastActivityType = "stationary"
         var activityConfidence = 0
 
-        // EVENT CHANNEL - Stream de datos del sensor
         EventChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             ACCELEROMETER_CHANNEL
@@ -185,57 +184,61 @@ class MainActivity: FlutterFragmentActivity() {
 
                     override fun onSensorChanged(event: SensorEvent?) {
                         event?.let {
-                            // Calcular magnitud del vector
                             val x = it.values[0]
                             val y = it.values[1]
                             val z = it.values[2]
                             val magnitude = sqrt((x * x + y * y + z * z).toDouble())
 
-                            // Promedio móvil para suavizar
+                            // Promedio móvil para suavizado
                             magnitudeHistory.add(magnitude)
                             if (magnitudeHistory.size > historySize) {
                                 magnitudeHistory.removeAt(0)
                             }
                             val avgMagnitude = magnitudeHistory.average()
 
-                            // Detectar paso
-                            if (magnitude > 12 && lastMagnitude <= 12) {
-                                stepCount++
+                            val currentTime = System.currentTimeMillis()
+
+                            // ═══════════════════════════════════════════════════════════
+                            // LÓGICA DE DETECCIÓN MEJORADA
+                            // 1. Umbral subido a 14.0 (más difícil de activar por error)
+                            // 2. Filtro de tiempo de 400ms (ignora vibraciones rápidas)
+                            // ═══════════════════════════════════════════════════════════
+                            if (magnitude > 13.5 && lastMagnitude <= 14.0) {
+                                if (currentTime - lastStepTime > 400) { 
+                                    stepCount++
+                                    lastStepTime = currentTime
+                                }
                             }
                             lastMagnitude = magnitude
 
-                            // Determinar actividad (con promedio)
+                            // Determinar actividad con umbrales más realistas
                             val newActivityType = when {
-                                avgMagnitude < 10.5 -> "stationary"
-                                avgMagnitude < 13.5 -> "walking"
+                                avgMagnitude < 11.0 -> "stationary"
+                                avgMagnitude < 15.0 -> "walking"
                                 else -> "running"
                             }
 
-                            // Solo cambiar si hay confianza
                             if (newActivityType == lastActivityType) {
                                 activityConfidence++
                             } else {
                                 activityConfidence = 0
                             }
 
-                            val finalActivityType = if (activityConfidence >= 3) {
+                            val finalActivityType = if (activityConfidence >= 5) {
                                 newActivityType
                             } else {
                                 lastActivityType
                             }
-                            lastActivityType = newActivityType
+                            lastActivityType = finalActivityType
 
-                            // Enviar cada 3 muestras
                             sampleCount++
                             if (sampleCount >= 3) {
                                 sampleCount = 0
-
                                 val data = mapOf(
                                     "stepCount" to stepCount,
                                     "activityType" to finalActivityType,
-                                    "magnitude" to avgMagnitude
+                                    "magnitude" to magnitude
                                 )
-
                                 events?.success(data)
                             }
                         }
@@ -252,34 +255,28 @@ class MainActivity: FlutterFragmentActivity() {
             }
 
             override fun onCancel(arguments: Any?) {
-                sensorEventListener?.let {
-                    sensorManager.unregisterListener(it)
-                }
+                sensorManager.unregisterListener(sensorEventListener)
                 sensorEventListener = null
             }
         })
 
-        // METHOD CHANNEL - Control del acelerómetro
+        // CHANNEL DE CONTROL (Start/Stop/Reset)
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "$ACCELEROMETER_CHANNEL/control"
         ).setMethodCallHandler { call, result ->
             when (call.method) {
-                "start" -> {
+                "start", "reset" -> {
                     stepCount = 0
+                    lastStepTime = 0
                     result.success(null)
                 }
-                "stop" -> {
-                    result.success(null)
-                }
-                "reset" -> {
-                    stepCount = 0
-                    result.success(null)
-                }
+                "stop" -> result.success(null)
                 else -> result.notImplemented()
             }
         }
     }
+    
 
     // ═══════════════════════════════════════════════════════════
     // MÉTODOS PARA GPS

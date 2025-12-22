@@ -5,6 +5,7 @@ import 'features/auth/domain/usecases/authenticate_user.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/steps/presentation/widgets/step_counter_widget.dart';
+import 'features/tracking/presentation/widgets/fall_detection_widget.dart';
 import 'features/tracking/presentation/widgets/route_map_widget.dart';
 
 void main() {
@@ -60,6 +61,9 @@ class _AuthWrapperState extends State<AuthWrapper> {
   }
 }
 
+// ═══════════════════════════════════════════════════════════
+// PÁGINA ÚNICA: TODO EL CONTENIDO EN UNA SOLA COLUMNA
+// ═══════════════════════════════════════════════════════════
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -70,17 +74,63 @@ class HomePage extends StatelessWidget {
         title: const Text('Fitness Tracker'),
         backgroundColor: const Color(0xFF6366F1),
         foregroundColor: Colors.white,
-        elevation: 0,
+        centerTitle: true,
+        elevation: 2,
       ),
-      body: const SingleChildScrollView(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          children: [
-            StepCounterWidget(),
-            SizedBox(height: 16),
-            RouteMapWidget(),
-          ],
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            children: [
+              // --- SECCIÓN 1: PASOS ---
+              _buildSectionHeader('🎯 Reto 1: Notificaciones de Pasos', Colors.blue[600]!),
+              const StepCounterWidget(),
+              
+              const Divider(height: 40, thickness: 1, indent: 20, endIndent: 20),
+
+              // --- SECCIÓN 2: CAÍDAS ---
+              _buildSectionHeader('🚨 Reto 2: Detección de Caídas', Colors.red[600]!),
+              const FallDetectionWidget(),
+
+              const Divider(height: 40, thickness: 1, indent: 20, endIndent: 20),
+
+              // --- SECCIÓN 3: GPS ---
+              _buildSectionHeader('📍 Reto 3: Ruta en Tiempo Real', Colors.green[600]!),
+              // Envolvemos el mapa en un SizedBox para que tenga una altura fija dentro del scroll
+              const SizedBox(
+                height: 400, 
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: RouteMapWidget(),
+                ),
+              ),
+              const SizedBox(height: 40),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  // Widget auxiliar para los títulos de cada sección
+  Widget _buildSectionHeader(String title, Color color) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: Text(
+        title,
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.bold,
+          fontSize: 16,
+        ),
+        textAlign: TextAlign.center,
       ),
     );
   }

@@ -2,7 +2,7 @@
 
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
-import '../../../../core/platform/platform_channels.dart';
+import 'package:fitness_tracker/core/platform_channels.dart';
 import '../../domain/entities/location_point.dart';
 
 /// DataSource para GPS
