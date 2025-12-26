@@ -1,38 +1,29 @@
 //lib\features\auth\data\datasources\biometric_datasource.dart
 
-import 'package:flutter/services.dart';
-import '../../../../core/platform_channels.dart';
+import 'package:local_auth/local_auth.dart';
 import '../../domain/entities/auth_result.dart';
 
-/// DataSource para autenticación biométrica usando Platform Channels
-/// - Este es el LADO FLUTTER del Platform Channel
-/// - Usamos MethodChannel porque es petición/respuesta
-/// - El nombre del canal DEBE coincidir con el lado Android
+/// DataSource para autenticación biométrica usando el plugin local_auth
+/// - Utiliza el plugin oficial de Flutter para autenticación biométrica
+/// - Soporta huella dactilar, reconocimiento facial y PIN
 abstract class BiometricDataSource {
   Future<bool> canAuthenticate();
   Future<AuthResult> authenticate();
 }
 
 class BiometricDataSourceImpl implements BiometricDataSource {
-  /// MethodChannel: canal de comunicación Flutter ↔ Android
-  /// El nombre debe ser exactamente igual en ambos lados
-  final MethodChannel _channel = const MethodChannel(
-    PlatformChannels.biometric
-  );
+  /// Instancia del plugin local_auth
+  final LocalAuthentication _localAuth = LocalAuthentication();
 
   @override
   Future<bool> canAuthenticate() async {
     try {
-      /// invokeMethod: envía un mensaje a Android y espera respuesta
-      /// - Parámetro 1: nombre del método (debe coincidir en Android)
-      /// - Retorna: un Future con la respuesta
-      final result = await _channel.invokeMethod<bool>(
-        'checkBiometricSupport'
-      );
+      // Verificar si el dispositivo tiene soporte para biometría
+      final canAuthenticateWithBiometrics = await _localAuth.canCheckBiometrics;
 
-      return result ?? false;
-    } on PlatformException catch (e) {
-      print('Error verificando biometría: ${e.message}');
+      return canAuthenticateWithBiometrics;
+    } catch (e) {
+      print('Error verificando biometría: $e');
       return false;
     }
   }
@@ -40,17 +31,35 @@ class BiometricDataSourceImpl implements BiometricDataSource {
   @override
   Future<AuthResult> authenticate() async {
     try {
-      /// Llamamos al método 'authenticate' del lado Android
-      final result = await _channel.invokeMethod<bool>('authenticate');
+      // Obtener métodos de autenticación disponibles
+      final availableBiometrics = await _localAuth.getAvailableBiometrics();
+
+      // Validar que hay al menos un método disponible
+      if (availableBiometrics.isEmpty) {
+        return AuthResult(
+          success: false,
+          message: 'No hay métodos biométricos disponibles',
+        );
+      }
+
+      // Realizar autenticación biométrica
+      final isAuthenticated = await _localAuth.authenticate(
+        localizedReason: 'Autentícate para acceder a la aplicación',
+        options: const AuthenticationOptions(
+          stickyAuth: true, // Mantener autenticación si la app se minimiza
+          biometricOnly: true, // Solo usar biometría, no PIN
+        ),
+      );
 
       return AuthResult(
-        success: result ?? false,
-        message: result == true ? 'Autenticación exitosa' : 'Autenticación fallida',
+        success: isAuthenticated,
+        message:
+            isAuthenticated ? 'Autenticación exitosa' : 'Autenticación fallida',
       );
-    } on PlatformException catch (e) {
+    } catch (e) {
       return AuthResult(
         success: false,
-        message: 'Error: ${e.message}',
+        message: 'Error: $e',
       );
     }
   }

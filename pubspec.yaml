@@ -20,6 +20,11 @@ dependencies:
   # Manejo de permisos
   permission_handler: ^11.0.1
 
+  # Plugins para funcionalidades nativas
+  local_auth: ^2.1.21           # Autenticación biométrica
+  geolocator: ^10.1.0            # GPS y ubicación
+  sensors_plus: ^7.0.0           # Acelerómetro y otros sensores
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

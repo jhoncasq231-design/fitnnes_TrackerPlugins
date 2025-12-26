@@ -12,7 +12,7 @@ android {
     // ═══════════════════════════════════════════════════════════
     // IMPORTANTE: NO uses flutter.minSdkVersion ni flutter.targetSdkVersion
     // porque no existen en Flutter moderno y causan errores
-    compileSdk = 34      // Android 14 (última estable)
+    compileSdk = 36     // Android 15 - Requerido por los plugins
     ndkVersion = "27.0.12077973"
 
     compileOptions {
@@ -30,7 +30,7 @@ android {
         
         // SDK versions explícitas (corregidas)
         minSdk = 24       // Android 7.0 - Necesario para BiometricPrompt
-        targetSdk = 34    // Android 14 - Target más reciente
+        targetSdk = 36    // Android 15 - Requerido por los plugins
         
         versionCode = 1
         versionName = "1.0.0"
