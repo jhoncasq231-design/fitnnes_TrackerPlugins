@@ -14,6 +14,7 @@
 ### **[INSERTA TU LINK AQUÍ]**
 
 Opciones recomendadas:
+
 - ▶️ YouTube (privado o público)
 - ▶️ Google Drive
 - ▶️ OneDrive
@@ -25,27 +26,32 @@ Opciones recomendadas:
 ## 📁 Archivos Mostrados en el Video
 
 ### 1. **pubspec.yaml**
+
 **Ubicación:** `pubspec.yaml` (raíz del proyecto)
 
 **¿Qué mostrar?**
+
 ```yaml
-local_auth: ^2.3.0           # Autenticación biométrica
-geolocator: ^10.1.1          # GPS y ubicación
-sensors_plus: ^7.0.0         # Sensores (acelerómetro)
+local_auth: ^2.3.0 # Autenticación biométrica
+geolocator: ^10.1.1 # GPS y ubicación
+sensors_plus: ^7.0.0 # Sensores (acelerómetro)
 ```
 
 ---
 
 ### 2. **Autenticación Biométrica (local_auth)**
+
 **Ubicación:** `lib/features/auth/data/datasources/biometric_datasource.dart`
 
 **Líneas clave a mostrar:**
+
 - **Línea 3:** `import 'package:local_auth/local_auth.dart';`
 - **Línea 16:** `final LocalAuthentication _localAuth = LocalAuthentication();`
 - **Línea 20-30:** Método `canAuthenticate()`
 - **Línea 35-60:** Método `authenticate()` con opciones de autenticación
 
 **¿Qué explicar?**
+
 - Cómo importamos el plugin
 - Cómo creamos una instancia
 - Cómo se llama el método de autenticación
@@ -54,15 +60,18 @@ sensors_plus: ^7.0.0         # Sensores (acelerómetro)
 ---
 
 ### 3. **GPS y Ubicación (geolocator)**
+
 **Ubicación:** `lib/features/tracking/data/datasources/gps_datasource.dart`
 
 **Líneas clave a mostrar:**
+
 - **Línea 1:** `import 'package:geolocator/geolocator.dart';`
 - **Línea 30-50:** Método `getCurrentLocation()` con `Geolocator.getCurrentPosition()`
 - **Línea 58-75:** Property `locationStream` con `Geolocator.getPositionStream()`
 - **Línea 78-94:** Método `requestPermissions()` automático
 
 **¿Qué explicar?**
+
 - Cómo obtenemos la ubicación actual
 - Cómo escuchamos cambios de ubicación en tiempo real
 - Cómo el plugin maneja permisos automáticamente
@@ -70,15 +79,18 @@ sensors_plus: ^7.0.0         # Sensores (acelerómetro)
 ---
 
 ### 4. **Sensores - Acelerómetro (sensors_plus)**
+
 **Ubicación:** `lib/features/auth/data/datasources/accelerometer_datasource.dart`
 
 **Líneas clave a mostrar:**
+
 - **Línea 2:** `import 'package:sensors_plus/sensors_plus.dart';`
 - **Línea 120-145:** Property `stepStream` con `userAccelerometerEvents`
 - **Línea 150-175:** Función `_calculateMagnitude()` que calcula la aceleración
 - **Línea 180-210:** Property `fallStream` con filtrado de eventos
 
 **¿Qué explicar?**
+
 - Cómo accedemos al stream del acelerómetro
 - Cómo calculamos la magnitud de la aceleración en Dart
 - Cómo detectamos caídas filtrando eventos
@@ -101,12 +113,14 @@ sensors_plus: ^7.0.0         # Sensores (acelerómetro)
 ## 🎤 Puntos Clave a Mencionar
 
 1. **Antes (Platform Channels):**
+
    - Requería código nativo en Android/Kotlin
    - Requería código nativo en iOS/Swift
    - APIs diferentes en cada plataforma
    - Más difícil de mantener
 
 2. **Después (Plugins):**
+
    - ✅ APIs unificadas en Dart
    - ✅ Sin código nativo requerido
    - ✅ Mantenimiento automático
